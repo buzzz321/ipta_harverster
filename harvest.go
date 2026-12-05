@@ -190,6 +190,4 @@ func follow_syslog(cfg IPTAConfig, filename string) {
 			add_item(cfg, db, item)
 		}
 	*/
-
-	file.Close()
 }

@@ -35,8 +35,7 @@ func read_config(filename string) IPTAConfig {
 
 	err = gcfg.ReadStringInto(&cfg, string(cfgStr[:]))
 	if err != nil {
-		log.Fatal("Failed to parse gcfg data: %s", err)
-		os.Exit(1)
+		log.Fatalf("Failed to parse gcfg data: %s", err)
 	}
 	fmt.Println(cfg.Main.Db_Type)
 
