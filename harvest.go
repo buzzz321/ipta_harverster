@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"io"
+	"log"
 	"os"
 	"regexp"
 	"strconv"
@@ -108,11 +109,19 @@ func import_syslog(cfg IPTAConfig, filename string) {
 	defer file.Close()
 	db := open_db(cfg)
 	defer db.Close()
+
+	// Insert inside one transaction, otherwise every row is its own
+	// commit which is very slow on sqlite.
+	tx, err := db.Begin()
+	if err != nil {
+		log.Fatal(err)
+	}
 	//re := regexp.MustCompile(`IPT:\s(\w+)\sIN=(\w+)\sOUT=(\w*)\sMAC=([0-9a-f:]+)\sSRC=([0-9.]+)\sDST=([0-9.]+)\s.*PROTO=(\w+)\sSPT=([0-9]+)\sDPT=([0-9]+)`)
 
 	//var items [1024]FWItem
 	//index := 0
 	scanner := bufio.NewScanner(file)
+	scanner.Buffer(make([]byte, 1024*1024), 1024*1024)
 	for scanner.Scan() {
 		line := scanner.Text()
 		valid, item := parse_line(line)
@@ -126,8 +135,14 @@ func import_syslog(cfg IPTAConfig, filename string) {
 					add_items(cfg, db, items)
 				}
 			*/
-			add_item(cfg, db, item)
+			add_item(cfg, tx, item)
 		}
+	}
+	if err := scanner.Err(); err != nil {
+		log.Printf("error reading %s: %s\n", filename, err)
+	}
+	if err := tx.Commit(); err != nil {
+		log.Fatal(err)
 	}
 
 	file.Close()

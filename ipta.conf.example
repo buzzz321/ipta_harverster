@@ -1,0 +1,14 @@
+# Example ~/.ipta configuration for the sqlite3 backend.
+# Copy to ~/.ipta and adjust the paths. Note: gcfg does not allow
+# underscores in keys, so they are camelCase here (mapped to the
+# struct fields via gcfg tags). With DbType = sqlite3 the
+# DbHost/DbUser/DbPass fields are ignored and DbSqliteFilename
+# is the database file (created on first use).
+[Main]
+DbType = sqlite3
+DbName = ipta
+DbHost = localhost
+DbUser = ipta
+DbPass = ipta
+DbTable = logs
+DbSqliteFilename = database.db

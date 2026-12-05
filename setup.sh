@@ -1,5 +1,3 @@
 #!/bin/bash
-
-go get gopkg.in/DATA-DOG/go-sqlmock.v1
-go get github.com/go-sql-driver/mysql
-go get gopkg.in/fsnotify.v1
+# With a go.mod present, deps are fetched via the module proxy:
+go mod tidy

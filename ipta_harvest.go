@@ -3,21 +3,21 @@ package main
 import (
 	"flag"
 	"fmt"
+	"gopkg.in/gcfg.v1"
 	"io/ioutil"
 	"log"
 	"os"
 	"os/user"
-	"gopkg.in/gcfg.v1"
 )
 
 type Main struct {
-	Db_Type            string
-	Db_Name            string
-	Db_Host            string
-	Db_User            string
-	Db_Pass            string
-	Db_Table           string
-	Db_Sqlite_Filename string
+	Db_Type            string `gcfg:"DbType"`
+	Db_Name            string `gcfg:"DbName"`
+	Db_Host            string `gcfg:"DbHost"`
+	Db_User            string `gcfg:"DbUser"`
+	Db_Pass            string `gcfg:"DbPass"`
+	Db_Table           string `gcfg:"DbTable"`
+	Db_Sqlite_Filename string `gcfg:"DbSqliteFilename"`
 }
 
 type IPTAConfig struct {
@@ -58,6 +58,8 @@ func main() {
 	flag.StringVar(&followflag, "follow", "", "To follow syslog you need to specify a filename")
 	flag.StringVar(&followflag, "f", "", "To follow syslog you need to specify a filename")
 
+	longCreateDb := flag.Bool("create-db", false, "")
+	createDbF := flag.Bool("cd", false, "")
 	longCreateF := flag.Bool("create-table", false, "")
 	createF := flag.Bool("ct", false, "")
 	longDeleteF := flag.Bool("delete-db", false, "")
@@ -74,6 +76,10 @@ func main() {
 	if followflag != "" {
 		fmt.Printf("Arg = %s\n", followflag)
 		follow_syslog(cfg, followflag)
+	}
+
+	if *longCreateDb || *createDbF {
+		create_db(cfg)
 	}
 
 	if *longCreateF || *createF {
